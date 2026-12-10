@@ -1,0 +1,260 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{fontspec}
+\usepackage[english, bidi=basic, provide=*]{babel}
+\babelprovide[import, onchar=ids fonts]{english}
+\babelfont{rm}{Noto Sans}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\definecolor{aaltoblue}{HTML}{005EB8}
+\definecolor{slate}{HTML}{475569}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=aaltoblue,
+    citecolor=aaltoblue,
+    urlcolor=aaltoblue,
+    pdftitle={Benchmarking Retrieval-Augmented Generation Systems for Legal Applications}
+}
+
+\setlength{\parskip}{0.6em}
+\setlength{\parindent}{0pt}
+
+\begin{document}
+
+% ============================================================================
+% TITLE PAGE
+% ============================================================================
+\begin{titlepage}
+    \vspace*{1cm}
+    {\Large \textbf{Aalto University}} \\
+    {\large School of Electrical Engineering} \\
+    {\normalsize [Degree Programme Name]}
+
+    \vspace{3.5cm}
+
+    {\LARGE \textbf{Benchmarking Retrieval-Augmented Generation Systems for Legal Applications}}
+
+    \vspace{0.8cm}
+    {\large \textcolor{slate}{[Optional Subtitle: An Empirical Evaluation of Retrieval, Reasoning, and Error Decomposition]}}
+
+    \vspace{2.5cm}
+
+    {\large \textbf{[Your Full Name]}}
+
+    \vfill
+
+    \begin{flushleft}
+        \textbf{Master's Thesis} \\
+        Espoo, [Day Month Year] \\[1.2em]
+        \begin{tabular}{@{}ll}
+            \textbf{Supervisor:} & [Supervisor Title and Name, e.g., Prof. / Dr. Haoye Tian] \\
+            \textbf{Advisor:} & [Advisor Title and Name, or Same as Supervisor] \\
+        \end{tabular}
+    \end{flushleft}
+\end{titlepage}
+
+% ============================================================================
+% ABSTRACT (MATURITY ESSAY)
+% ============================================================================
+\newpage
+\pagenumbering{roman}
+\setcounter{page}{2}
+
+\section*{Abstract}
+\addcontentsline{toc}{section}{Abstract}
+
+\noindent
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+    \toprule
+    \textbf{Author} & [Your Full Name] \\
+    \textbf{Title} & Benchmarking Retrieval-Augmented Generation Systems for Legal Applications \\
+    \textbf{School} & School of Electrical Engineering \\
+    \textbf{Degree Programme} & [Degree Programme Name] \\
+    \textbf{Major} & [Major Name] \\
+    \textbf{Supervisor} & [Supervisor Title and Name] \\
+    \textbf{Advisor} & [Advisor Title and Name, or Same as Supervisor] \\
+    \textbf{Date} & [Day Month Year] \\
+    \textbf{Number of pages} & [XX + YY] \\
+    \textbf{Language} & English \\
+    \bottomrule
+\end{tabularx}
+
+\vspace{1.2em}
+
+\textbf{Abstract:}
+Retrieval-Augmented Generation (RAG) systems are increasingly adopted in the legal domain to ground Large Language Model (LLM) outputs in authoritative statutes, contracts, and case law. However, legal texts exhibit dense cross-references, strict citation requirements, and high sensitivity to retrieval errors, where missing a single clause can trigger severe reasoning hallucinations. Standard general-purpose RAG benchmarks do not adequately capture these domain-specific failure modes.
+
+This thesis presents a systematic empirical benchmark for evaluating legal RAG pipelines across both retrieval and generation phases. [Briefly state your methodology, e.g., using a full factorial experimental design across embedding models, retrieval depths, and generative LLMs, combined with hierarchical error decomposition.] [Summarize your key quantitative findings once experiments are complete.] The results provide actionable guidelines for designing reliable legal AI systems and isolating retrieval bottlenecks from reasoning limitations.
+
+\vspace{1em}
+\noindent\textbf{Keywords:} Retrieval-Augmented Generation, Legal AI, Benchmarking, Information Retrieval, Large Language Models, Evaluation Metrics
+
+% ============================================================================
+% PREFACE / ACKNOWLEDGEMENTS
+% ============================================================================
+\newpage
+\section*{Preface}
+\addcontentsline{toc}{section}{Preface}
+
+This Master's thesis was completed at Aalto University, School of Electrical Engineering, in collaboration with [Case Company / Research Group, or omit if anonymized].
+
+I would like to express my sincere gratitude to my supervisor, [Supervisor Name], for their guidance, constructive feedback, and support throughout this research. I also wish to thank [Boss / Industry Mentor Name] for their practical insights, encouragement, and support during the project. Finally, I am grateful to my family and friends for their patience and encouragement.
+
+\vspace{1.5em}
+\noindent Espoo, [Day Month Year] \\[0.8em]
+\noindent [Your Full Name]
+
+% ============================================================================
+% TABLE OF CONTENTS
+% ============================================================================
+\newpage
+\tableofcontents
+
+\newpage
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+% ============================================================================
+% SECTION 1: INTRODUCTION
+% ============================================================================
+\section{Introduction}
+
+\subsection{Background and Motivation}
+Large Language Models (LLMs) have demonstrated strong capabilities in text synthesis and analysis, yet their deployment in high-stakes legal workflows remains constrained by factual hallucinations and outdated parametric knowledge. Retrieval-Augmented Generation (RAG) addresses these limitations by retrieving relevant legal authorities---such as statutes, regulatory provisions, or contractual clauses---and conditioning the LLM's response on the retrieved context.
+
+Despite rapid adoption, evaluating legal RAG systems remains challenging. Unlike general-domain question answering, legal reasoning requires exact statutory grounding and high recall of all applicable provisions. A rigorous benchmarking framework is therefore essential to measure system reliability and identify whether errors originate in document retrieval or downstream generation.
+
+\subsection{Research Problem and Objectives}
+This thesis investigates how to systematically benchmark and diagnose performance bottlenecks in legal RAG pipelines. Specifically, the study addresses the following research questions:
+\begin{itemize}
+    \item \textbf{RQ1:} How do domain-specific legal embedding models compare against general-purpose embeddings in retrieving precise legal clauses and statutes?
+    \item \textbf{RQ2:} How does retrieval depth ($K$) and chunking strategy affect the trade-off between retrieval recall and downstream generation faithfulness?
+    \item \textbf{RQ3:} To what extent can hierarchical error decomposition isolate retrieval failures from LLM reasoning failures in legal question answering?
+\end{itemize}
+
+\subsection{Scope and Structure of the Thesis}
+This study focuses on [define scope, e.g., English-language statutory and contractual corpora, evaluated offline using established legal benchmarks and LLM-as-a-judge protocols]. Proprietary or confidential organizational data is excluded or anonymized in accordance with Aalto University's public thesis policy.
+
+The remainder of this thesis is organized as follows. Section~2 reviews the theoretical background and existing legal RAG benchmarks. Section~3 details the evaluation methodology and metrics. Section~4 describes the system implementation and experimental setup. Section~5 presents and discusses the empirical results, and Section~6 concludes the thesis with key findings and directions for future work.
+
+% ============================================================================
+% SECTION 2: BACKGROUND AND RELATED WORK
+% ============================================================================
+\section{Background and Related Work}
+
+\subsection{Retrieval-Augmented Generation Architectures}
+[Provide an overview of standard RAG pipelines: document ingestion, chunking, dense/hybrid embedding retrieval, reranking, and grounded generation.]
+
+\subsection{Challenges in Legal Information Retrieval}
+[Discuss legal-specific challenges: long-context documents, hierarchical statutory structure, strict citation accuracy, and the high cost of hallucination.]
+
+\subsection{Existing Legal RAG Benchmarks}
+[Review domain-specific benchmarks relevant to your study, such as LegalBench-RAG for character-level retrieval evaluation, Legal RAG Bench for end-to-end criminal law and procedure evaluation, and Stanford RegLab benchmarks for statutory reasoning.]
+
+\subsection{Evaluation Frameworks and Metrics}
+[Summarize retrieval metrics (Precision@$k$, Recall@$k$, Mean Reciprocal Rank, NDCG) and generation metrics (Faithfulness, Answer Relevance, Citation Accuracy, and LLM-as-a-judge methodologies).]
+
+% ============================================================================
+% SECTION 3: METHODOLOGY
+% ============================================================================
+\section{Methodology}
+
+\subsection{Experimental Design}
+To isolate the contribution of each pipeline component, this thesis adopts a full factorial experimental design across three primary factors: embedding model, retrieval depth ($K$), and generative LLM.
+
+\subsection{Datasets and Corpus Preparation}
+[Describe the legal benchmark datasets, corpus size, document types, and chunking parameters used in your evaluation.]
+
+\subsection{Evaluation Metrics}
+Evaluation is split into two distinct phases:
+\begin{itemize}
+    \item \textbf{Retrieval Phase:} Measured via Precision@$k$, Recall@$k$, and Mean Reciprocal Rank (MRR) against ground-truth statutory or clause spans.
+    \item \textbf{Generation Phase:} Measured via an LLM-as-a-judge rubric assessing \emph{Faithfulness} (strict adherence to retrieved context) and \emph{Answer Relevance} (directness and legal completeness).
+\end{itemize}
+
+\subsection{Hierarchical Error Decomposition}
+[Define the mathematical or logical criteria used to classify each incorrect final answer into either a \emph{Retrieval Failure} (necessary legal authority absent from top-$K$) or a \emph{Reasoning Failure} (necessary authority retrieved, but misapplied or hallucinated by the LLM).]
+
+% ============================================================================
+% SECTION 4: IMPLEMENTATION AND EXPERIMENTS
+% ============================================================================
+\section{Implementation and Experiments}
+
+\subsection{System Architecture}
+[Describe the software stack, vector store, indexing pipeline, and evaluation harness implemented for the experiments.]
+
+\subsection{Experimental Matrix}
+Table~\ref{tab:exp_matrix} summarizes the experimental configurations evaluated in this study.
+
+\begin{table}[h]
+\centering
+\caption{Summary of experimental factors and tested configurations.}
+\label{tab:exp_matrix}
+\begin{tabularx}{\textwidth}{@{}lX@{}}
+\toprule
+\textbf{Factor} & \textbf{Tested Configurations} \\
+\midrule
+Embedding Models & [e.g., General-purpose baseline vs. Legal-domain embedder] \\
+Chunking Strategy & [e.g., Fixed-token (256, 512) vs. Structural/Clause-aware] \\
+Retrieval Depth ($K$) & [e.g., $K \in \{5, 10, 20\}$] \\
+Generative Models & [e.g., Model A, Model B, Model C] \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ============================================================================
+% SECTION 5: RESULTS AND DISCUSSION
+% ============================================================================
+\section{Results and Discussion}
+
+\subsection{Retrieval Performance}
+[Present Precision@$k$, Recall@$k$, and MRR results across embedding models and chunking strategies.]
+
+\subsection{Generation Faithfulness and Relevance}
+[Present LLM-as-a-judge scores and analyze how increasing $K$ impacts reasoning quality and context dilution.]
+
+\subsection{Error Decomposition Analysis}
+[Present the breakdown of Retrieval Failures vs. Reasoning Failures across configurations and discuss key qualitative error patterns.]
+
+\subsection{Limitations and Threats to Validity}
+[Discuss potential biases in LLM-as-a-judge scoring, corpus limitations, and generalizability to other legal jurisdictions.]
+
+% ============================================================================
+% SECTION 6: CONCLUSIONS
+% ============================================================================
+\section{Conclusions}
+
+[Directly answer RQ1, RQ2, and RQ3 based on your empirical findings. Summarize practical recommendations for engineering legal RAG systems and outline avenues for future research.]
+
+% ============================================================================
+% REFERENCES
+% ============================================================================
+\newpage
+\begin{thebibliography}{9}
+\addcontentsline{toc}{section}{References}
+
+\bibitem{lewis2020rag}
+P. Lewis, E. Perez, A. Piktus, F. Petroni, V. Karpukhin, N. Goyal, H. K\"{u}ttler, M. Lewis, W.-t. Yih, T. Rockt\"{a}schel, S. Riedel, and D. Kiela, ``Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks,'' in \emph{Advances in Neural Information Processing Systems (NeurIPS)}, vol. 33, pp. 9459--9474, 2020.
+
+\bibitem{placeholder_bench}
+[Author(s)], ``[Title of Legal RAG Benchmark Paper],'' \emph{[Venue / Publisher]}, [Year].
+
+\end{thebibliography}
+
+% ============================================================================
+% APPENDICES
+% ============================================================================
+\newpage
+\appendix
+\section{LLM-as-a-Judge Prompt Templates}
+[Include the exact evaluation prompts used for Faithfulness and Answer Relevance scoring.]
+
+\section{Extended Experimental Results}
+[Include full metric tables across all factorial permutations.]
+
+\end{document}
